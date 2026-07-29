@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: game-api
+spec:
+  type: LoadBalancer        # en un cloud real (EKS/GKE) esto crea un balanceador externo
+  selector:
+    app: game-api
+  ports:
+    - port: 80
+      targetPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+spec:
+  type: ClusterIP           # solo accesible dentro del clúster, no expuesto a internet
+  selector:
+    app: redis
+  ports:
+    - port: 6379
+      targetPort: 6379

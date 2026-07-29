@@ -1,0 +1,20 @@
+# Escalado automático horizontal: agrega pods si la CPU supera el 70%
+# Esto es lo que la vacante llama "escalabilidad automática para millones de jugadores"
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: game-api-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: game-api
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
