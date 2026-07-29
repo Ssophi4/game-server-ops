@@ -31,10 +31,8 @@ resource "docker_container" "redis" {
 }
 
 resource "docker_image" "game_api" {
-  name = "game-server-ops:latest"
-  build {
-    context = ".."
-  }
+  name         = "game-server-ops:latest"
+  keep_locally = true
 }
 
 resource "docker_container" "game_api" {
