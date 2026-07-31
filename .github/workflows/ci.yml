@@ -2,43 +2,53 @@ name: CI/CD - Game Server Ops
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
+    tags: ["v*.*.*"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout código
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Configurar Python
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Instalar dependencias
+      - name: Install dependencies
         run: pip install -r app/requirements.txt fakeredis pytest httpx
 
-      - name: Ejecutar pruebas
+      - name: Run tests
         run: pytest tests/ -v
 
   build:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout código
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Configurar Docker Buildx
+      - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Construir imagen Docker
+      - name: Resolve image tag
+        id: tag
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            echo "value=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=${GITHUB_SHA::8}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Docker image
         uses: docker/build-push-action@v6
         with:
           context: .
-          push: false                       # cambia a true + credenciales para publicar en Docker Hub/ECR
-          tags: game-server-ops:${{ github.sha }}
+          push: false                       # set to true + registry credentials to publish to Docker Hub/ECR
+          tags: game-server-ops:${{ steps.tag.outputs.value }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

@@ -1,9 +1,9 @@
 """
-Game Server Ops - API de servidor de juego simulado.
+Game Server Ops - simulated game server API.
 
-Simula un microservicio de un MMORPG que registra jugadores conectados
-y su Poder de Combate (CP), usando Redis como almacenamiento en memoria
-(el mismo patrón que usaría un servidor real para leaderboards de baja latencia).
+Simulates an MMORPG microservice that registers connected players and
+their Combat Power (CP), using Redis as an in-memory store (the same
+pattern a real server would use for low-latency leaderboards).
 """
 import os
 import random
@@ -22,10 +22,10 @@ REDIS_PORT = int(os.getenv("REDIS_PORT", 6379))
 app = FastAPI(title="Game Server Ops", version="1.0.0")
 r = redis.Redis(host=REDIS_HOST, port=REDIS_PORT, decode_responses=True)
 
-# --- Métricas Prometheus ---
-REQUEST_COUNT = Counter("game_requests_total", "Total de requests", ["endpoint"])
-REQUEST_LATENCY = Histogram("game_request_latency_seconds", "Latencia por endpoint", ["endpoint"])
-PLAYERS_CONNECTED = Counter("game_players_connected_total", "Jugadores conectados históricos")
+# --- Prometheus metrics ---
+REQUEST_COUNT = Counter("game_requests_total", "Total requests", ["endpoint"])
+REQUEST_LATENCY = Histogram("game_request_latency_seconds", "Latency per endpoint", ["endpoint"])
+PLAYERS_CONNECTED = Counter("game_players_connected_total", "Historical connected players")
 
 
 class Player(BaseModel):
@@ -35,7 +35,7 @@ class Player(BaseModel):
 
 @app.get("/health")
 def health():
-    """Usado por Kubernetes para liveness/readiness probes."""
+    """Used by Kubernetes for liveness/readiness probes."""
     try:
         r.ping()
         return {"status": "ok", "redis": "connected"}
@@ -45,13 +45,13 @@ def health():
 
 @app.get("/metrics")
 def metrics():
-    """Endpoint scrapeado por Prometheus."""
+    """Endpoint scraped by Prometheus."""
     return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 
 @app.post("/players/connect")
 def connect_player(player: Player):
-    """Simula la conexión de un jugador y le asigna/guarda su CP."""
+    """Simulates a player connecting and assigns/stores their CP."""
     start = time.time()
     player_id = str(uuid.uuid4())[:8]
     cp = player.combat_power or random.randint(1000, 999999)
@@ -68,7 +68,7 @@ def connect_player(player: Player):
 
 @app.get("/players/leaderboard")
 def leaderboard(top: int = 10):
-    """Top N jugadores por Poder de Combate (usa un sorted set de Redis)."""
+    """Top N players by Combat Power (uses a Redis sorted set)."""
     start = time.time()
     top_ids = r.zrevrange("leaderboard:cp", 0, top - 1, withscores=True)
     result = []
@@ -83,7 +83,7 @@ def leaderboard(top: int = 10):
 
 @app.get("/players/count")
 def players_count():
-    """Cantidad de jugadores actualmente 'conectados' (simulado)."""
+    """Number of currently 'connected' players (simulated)."""
     count = r.zcard("leaderboard:cp")
     REQUEST_COUNT.labels(endpoint="/players/count").inc()
     return {"connected_players": count}
@@ -91,7 +91,7 @@ def players_count():
 
 @app.post("/simulate/load")
 def simulate_load(n: int = 50):
-    """Genera N jugadores simulados de una vez (prueba de carga simple)."""
+    """Generates N simulated players at once (simple load test)."""
     names = ["Oliver", "Evan", "Roland", "Esther", "Higgledy", "Kaltoro", "Lumie", "Toshi"]
     created = []
     for _ in range(n):

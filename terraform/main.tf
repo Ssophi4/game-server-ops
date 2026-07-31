@@ -1,7 +1,7 @@
-# Terraform con el provider de Docker: mismo flujo (init/plan/apply) y mismo
-# lenguaje HCL que usarías contra AWS/GCP, pero sin necesitar una cuenta cloud.
-# En producción, este mismo archivo se reemplazaría por recursos aws_ecs_service,
-# aws_eks_cluster, google_container_cluster, etc.
+# Terraform using the Docker provider: same workflow (init/plan/apply) and
+# same HCL language you'd use against AWS/GCP, without needing a cloud
+# account. In production, this same file would be replaced with
+# aws_ecs_service, aws_eks_cluster, google_container_cluster resources, etc.
 
 terraform {
   required_providers {
@@ -19,7 +19,7 @@ resource "docker_network" "game_net" {
 }
 
 resource "docker_image" "redis" {
-  name = "redis:7-alpine"
+  name = "redis:7.4.0-alpine3.20"
 }
 
 resource "docker_container" "redis" {
@@ -31,8 +31,15 @@ resource "docker_container" "redis" {
 }
 
 resource "docker_image" "game_api" {
-  name         = "game-server-ops:latest"
+  name         = "game-server-ops:1.0.0"
   keep_locally = true
+  # Note: instead of having Terraform build the image (build{}), we reuse
+  # the image already built with `docker build`. The kreuzwerker/docker
+  # provider has a known bug with the legacy builder on recent Docker
+  # Desktop versions. In production, this step would normally be done by
+  # the CI/CD pipeline (docker build + push to a registry), and Terraform
+  # would only reference the already-published image — this is exactly
+  # that same pattern.
 }
 
 resource "docker_container" "game_api" {

@@ -5,7 +5,7 @@ metadata:
   labels:
     app: game-api
 spec:
-  replicas: 2                     # 2 réplicas -> alta disponibilidad básica
+  replicas: 2                     # 2 replicas -> basic high availability
   selector:
     matchLabels:
       app: game-api
@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: game-api
-          image: game-server-ops:latest
+          image: game-server-ops:1.0.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
@@ -25,20 +25,20 @@ spec:
               value: "redis"
             - name: REDIS_PORT
               value: "6379"
-          resources:                # límites -> evita que un pod consuma todo el nodo
+          resources:                # limits -> prevents a pod from consuming the whole node
             requests:
               cpu: "100m"
               memory: "128Mi"
             limits:
               cpu: "300m"
               memory: "256Mi"
-          readinessProbe:            # K8s no envía tráfico hasta que el pod esté listo
+          readinessProbe:            # K8s withholds traffic until the pod is ready
             httpGet:
               path: /health
               port: 8000
             initialDelaySeconds: 5
             periodSeconds: 10
-          livenessProbe:             # K8s reinicia el pod si deja de responder
+          livenessProbe:             # K8s restarts the pod if it stops responding
             httpGet:
               path: /health
               port: 8000
@@ -63,6 +63,6 @@ spec:
     spec:
       containers:
         - name: redis
-          image: redis:7-alpine
+          image: redis:7.4.0-alpine3.20
           ports:
             - containerPort: 6379

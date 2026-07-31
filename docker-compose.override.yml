@@ -1,0 +1,17 @@
+# Local development only. Docker Compose merges this file automatically with
+# docker-compose.yml. It exposes ports for local inspection of internal
+# services (Prometheus, Grafana) that stay unpublished in the base file,
+# which mirrors a production posture where only the public-facing service
+# (game-api) is reachable from outside the network.
+services:
+  redis:
+    ports:
+      - "6379:6379"
+
+  prometheus:
+    ports:
+      - "9090:9090"
+
+  grafana:
+    ports:
+      - "3000:3000"

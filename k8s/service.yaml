@@ -3,7 +3,7 @@ kind: Service
 metadata:
   name: game-api
 spec:
-  type: LoadBalancer        # en un cloud real (EKS/GKE) esto crea un balanceador externo
+  type: LoadBalancer        # on a real cloud (EKS/GKE) this creates an external load balancer
   selector:
     app: game-api
   ports:
@@ -15,7 +15,7 @@ kind: Service
 metadata:
   name: redis
 spec:
-  type: ClusterIP           # solo accesible dentro del clúster, no expuesto a internet
+  type: ClusterIP           # only reachable inside the cluster, not exposed to the internet
   selector:
     app: redis
   ports:

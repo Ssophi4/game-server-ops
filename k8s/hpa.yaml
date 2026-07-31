@@ -1,5 +1,5 @@
-# Escalado automático horizontal: agrega pods si la CPU supera el 70%
-# Esto es lo que la vacante llama "escalabilidad automática para millones de jugadores"
+# Horizontal autoscaling: adds pods when CPU usage exceeds 70%
+# This is what the job posting calls "automatic scalability for millions of players"
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
